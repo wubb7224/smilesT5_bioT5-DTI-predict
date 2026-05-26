@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DTI-Predictor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">DTI-Predictor</div>
+    <nav>
+      <a href="#">Home</a>
+      <a href="#predictor">Service</a>
+    </nav>
+  </header>
+
+  <main class="page" id="predictor">
+    <section class="card">
+      <div class="card-head">
+        <h1>Online Predictor</h1>
+        <p>输入药物 SMILES 与靶点蛋白序列，提交后返回相互作用概率与二分类标签；也支持 CSV 批量预测。</p>
+      </div>
+
+      <div class="status-row">
+        {% if loaded %}
+          <span class="badge ok">Model loaded</span>
+          <span class="meta">Device: {{ device }}</span>
+          <span class="meta">Weight: XGBoost {{ xgb_weight }} / LightGBM {{ lgb_weight }}</span>
+          <span class="meta">Threshold: {{ threshold }}</span>
+        {% else %}
+          <span class="badge error">Model not loaded</span>
+          <span class="meta error-text">{{ load_error }}</span>
+        {% endif %}
+      </div>
+
+      <div class="tabs">
+        <button id="textTab" class="tab active">Text input</button>
+        <button id="fileTab" class="tab">File input</button>
+      </div>
+
+      <section id="textPanel" class="panel active">
+        <div class="two-col">
+          <div class="field-block">
+            <label>Drug SMILES</label>
+            <textarea id="smilesInput" spellcheck="false">CC(=O)OC1=CC=CC=C1C(=O)O</textarea>
+          </div>
+          <div class="field-block">
+            <label>Target Protein Sequence</label>
+            <textarea id="proteinInput" spellcheck="false">MKTIIALSYIFCLVFADYKDDDDKGLVPRGSHMSRQLERLGLEEVQAPILSRGDQRG</textarea>
+          </div>
+        </div>
+        <div class="action-row">
+          <button class="link-btn" id="loadSample">Load sample sequence</button>
+          <button class="submit-btn" id="submitText">Submit</button>
+        </div>
+      </section>
+
+      <section id="filePanel" class="panel">
+        <div class="upload-box">
+          <p class="upload-title">Upload CSV File</p>
+          <p class="upload-desc">CSV 文件必须包含两列：<code>SMILES</code> 和 <code>Protein</code></p>
+          <input id="csvFile" type="file" accept=".csv" />
+          <div class="action-row center">
+            <a class="link-btn" href="/static/example_template.csv" download>Download CSV template</a>
+            <button class="submit-btn" id="submitFile">Submit</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="resultBox" class="result hidden">
+        <h2>Prediction Result</h2>
+        <div id="resultContent"></div>
+      </section>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
